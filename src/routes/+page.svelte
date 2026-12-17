@@ -1,156 +1,60 @@
 <script lang="ts">
-    import Manager from '../components/Manager.svelte';
-    import Menu from '../components/Menu.svelte';
-    import Profile from '../components/Profile.svelte';
-    import Items from '../components/Items.svelte';
-    import Loader from '../components/Loader.svelte';
-    import CarouselFinal from '../components/CarouselFinal.svelte';
-    import Logo from '../components/Logo.svelte';
-    import Sketch from '../components/Sketch.svelte';
-    import Documentation from '../components/Documentation.svelte';
-    import { contents } from '../scripts/functions';
-
-    import { onMount } from 'svelte';
-    import { gui_angle, gui_carousel, gui_menu, gui_motion, gui_outline, transitioned } from "../stores";
-    import ProjectsPage from '../components/ProjectsPage.svelte';
-    import Test from '../components/Test.svelte';
-
-    let t: boolean;
-    let darkmode: false;
-    $: showDocs = (index === 3 ? true : false);
-    let index = 0;
-    let scrollThreshold = 70;
-    let innerWidth: number;
-    $: isMobile = ( innerWidth < 765 );
-
-    const unsubscribe = transitioned.subscribe(($transitioned) => {
-        t = $transitioned;
-    });
+	import { onDestroy } from 'svelte';
+	import P5 from 'p5-svelte';
+	import { mountConstellations } from '$lib/constellations/sketch';
+	import '$lib/constellations/portfolio.css';
+	let root: HTMLElement;
+	let dispose: (() => void) | undefined;
+	onDestroy(() => dispose?.());
 </script>
 
-<svelte:window bind:innerWidth />
+<svelte:head>
+	<title>Omar Ould Ali</title>
+	<meta
+		name="description"
+		content="Omar Ould Ali’s interactive portfolio. Explore my work, the tools I use and the places I’ve lived through a moving portrait."
+	/>
+	<meta name="theme-color" content="#101016" />
+	<link
+		rel="preload"
+		href="/constellations/montserrat-regular.woff"
+		as="font"
+		type="font/woff"
+		crossorigin="anonymous"
+	/>
+</svelte:head>
 
-<Sketch bind:index={index} />
-
-<Manager>
-    <Loader slot="loader" />
-    <div slot="bs" id="blackscreen"> </div>
-
-    <!-- Flip Card Container -->
-    <div slot="main" class="flip-container" class:flipped={showDocs}>
-        <div class="flip-card">
-            <!-- FRONT SIDE -->
-            <div class="flip-face flip-front">
-
-                <div id="wrapper">
-                    <Logo bind:index={index}/>
-                    <Menu bind:index={index} bind:type={$gui_menu} bind:outline={$gui_outline}/>
-                    {#if !(index === 1 && isMobile)}
-                        <Profile bind:index={index}/>
-                    {/if}
-                    {#if index != 3}
-                        <Items bind:index={index} bind:scrollThreshold={scrollThreshold}/>
-                    {:else if t && $gui_carousel === "stack"}
-                        <CarouselFinal />
-                    {:else if t}
-                        <CarouselFinal />
-                    {/if}
-                </div>
-            </div>
-
-            <!-- BACK SIDE -->
-            <div class="flip-face flip-back">
-                <button class="flip-btn" on:click={() => index = 2}>Back</button>
-                {#each contents as content }
-                    <div class="doc">
-                        <Documentation data={content} />
-                    </div>
-                {/each}
-                <!-- <ProjectsPage /> -->
-            </div>
-        </div>
-    </div>
-</Manager>
-
-<style>
-
-    .flip-container {
-        perspective: 1500px;
-        width: 100%;
-        height: 100vh;
-        position: relative;
-    }
-
-    .flip-card {
-        width: 100%;
-        height: 100%;
-        position: relative;
-        transition: transform 0.6s ease;
-        transform-style: preserve-3d;
-    }
-
-    .flipped .flip-card {
-        transform: rotateY(180deg);
-    }
-
-    .flip-face {
-        position: absolute;
-        width: 100%;
-        height: 100%;
-        backface-visibility: hidden;
-        top: 0;
-        left: 0;
-    }
-
-    .flip-front {
-        z-index: 2;
-        overflow: hidden;
-    }
-
-    .flip-back {
-        transform: rotateY(180deg);
-        overflow-y: auto;
-        z-index: 2;
-        /* overflow-x: hidden; */
-        /* padding: 2rem; */
-        box-sizing: border-box;
-    }
-
-    #wrapper {
-        width: 100%;
-        height: 100%;
-    }
-
-    .flip-btn {
-        position: fixed;
-        top: 1rem;
-        right: 1rem;
-        /* height: 10px; */
-        padding: 0.75rem 1.75rem;
-        font-size: 1rem;
-        font-weight: 600;
-        z-index: 10;
-        border: none;
-        cursor: pointer;
-        background: var(--white);
-        color: var(--black);
-        transition: all 0.3s ease;
-    }
-
-.flip-btn:hover {
-    transform: scale(1.09);
-    background: var(--white);
-}
-
-@media (prefers-color-scheme: dark) {
-    .flip-btn {
-        background: var(--white);
-        color: var(--black);
-    }
-
-    .flip-btn:hover {
-        background: var(--black);
-        color: var(--white);
-    }
-}
-</style>
+<main bind:this={root} id="omar-field" data-compact="false">
+	<div class="plane" aria-hidden="true">
+		<P5
+			sketch={(p) => {
+				if (root?.isConnected) dispose = mountConstellations(root, p);
+			}}
+		/>
+	</div>
+	<div class="cap">
+		<button type="button" class="ooa" aria-label="Omar Ould Ali, home"
+			><img src="/constellations/logo.svg" alt="" /></button
+		>
+		<div class="net"></div>
+	</div>
+	<div class="greeting" aria-label="Hi I'm Omar!">Hi I'm Omar!</div>
+	<div class="details" aria-live="polite" hidden>
+		<div class="meta"></div>
+		<div class="name"></div>
+		<div class="copy"></div>
+		<div class="picks"></div>
+	</div>
+	<div class="wheel" hidden></div>
+	<div class="dial" hidden>
+		<div class="meta"></div>
+		<div class="picks"></div>
+	</div>
+	<button type="button" class="hit" aria-label="Switch between the portrait and its points"></button>
+	<nav class="nav4" aria-label="Portfolio">
+		<button type="button" aria-pressed="true">home</button><button type="button">about</button><button
+			type="button">skills</button
+		><button type="button">projects</button>
+	</nav>
+	<div class="trace"><span class="gesture"></span><span class="xy"></span></div>
+</main>
