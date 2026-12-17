@@ -1,67 +1,60 @@
-<header>
-    <title>Omar Ouldali</title>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/x-icon" href="/media/icons/favicon.ico">
-    <!-----------------------------------FONTS----------------------------------------------------->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@100;200;300;400;500;600;700;800;900&family=Merriweather:wght@300;400;700;900&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-    <link href="/fonts/proximanova.otf" rel="stylesheet">
-    <!--------------------------------STYLESHEETS-------------------------------------------------->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-    <link rel="stylesheet" href="/style/style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css"/>
-    <!---------------------------------LIBRARIES--------------------------------------------------->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js" integrity="sha384-IQsoLXl5PILFhosVNubq5LC7Qb9DXgDA9i+tQ8Zj3iwWAwPtgFTxbJ8NT4GN1R8p" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js" integrity="sha384-cVKIPhGWiC2Al4u+LWgxfKTRIcfu0JTxR+EQDz/bgldoEyl4H0zUF0QKbrJ0EcQF" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollToPlugin.min.js"></script>
-</header>
 <script lang="ts">
-    import P5 from 'p5-svelte';
-    import { onMount } from 'svelte';
-    import Manager from '../components/Manager.svelte';
-    import Sketch from '../components/Sketch.svelte';
-    import Logo from '../components/Logo.svelte';
-    import Menu from '../components/Menu.svelte';
-	import Slider from '../components/Slider.svelte';
-    import Thumbnail from '../components/Thumbnail.svelte';
-    import Items from '../components/Items.svelte';
-    import Typewriter from '../components/Typewriter.svelte';
-    import { currentCircle } from '../stores';
-    import Loader from '../components/Loader.svelte';
-    let index:number = 0;
-    let scrollThreshold:number = 70;
-    onMount(() => {
-        // Initialize AOS
-        AOS.init();
-    });
+	import { onDestroy } from 'svelte';
+	import P5 from 'p5-svelte';
+	import { mountConstellations } from '$lib/constellations/sketch';
+	import '$lib/constellations/portfolio.css';
+	let root: HTMLElement;
+	let dispose: (() => void) | undefined;
+	onDestroy(() => dispose?.());
 </script>
-<Manager>
-        <!--------------------------------------LOADER----------------------------------------------------->
-        <Loader slot="loader" />
-        <!-----------------------------------BLACK SCREEN-------------------------------------------------->
-        <div slot="bs" id="blackscreen"> </div>
-        <!----------------------------------CONTENT WRAPPER------------------------------------------------>
-        <div slot="main" id="wrapper" style="z-index: 0;">
-            <Logo bind:index={index}/>
-            <!----------------------------------CANVAS----------------------------------------------------->
-            <Sketch />
-            <!------------------------------------UI------------------------------------------------------->
-            <Thumbnail bind:index={index} />
-            <!--------------------------------SLIDER------------------------------------------------------->
-            <Slider bind:scrollThreshold={scrollThreshold}/>
-            <!-----------------------------------MENU------------------------------------------------------>
-            <Menu bind:index={index} />
-            <!------------------------------CONTENT WHEEL-------------------------------------------------->
-            <Items bind:index={index} bind:scrollThreshold={scrollThreshold}/>
-            <!-------------------------------TYPEWRITERL--------------------------------------------------->
-            <div id="about">  </div>
-        </div>  
-</Manager>
 
+<svelte:head>
+	<title>Omar Ould Ali</title>
+	<meta
+		name="description"
+		content="Omar Ould Ali’s interactive portfolio. Explore my work, the tools I use and the places I’ve lived through a moving portrait."
+	/>
+	<meta name="theme-color" content="#101016" />
+	<link
+		rel="preload"
+		href="/constellations/montserrat-regular.woff"
+		as="font"
+		type="font/woff"
+		crossorigin="anonymous"
+	/>
+</svelte:head>
 
+<main bind:this={root} id="omar-field" data-compact="false">
+	<div class="plane" aria-hidden="true">
+		<P5
+			sketch={(p) => {
+				if (root?.isConnected) dispose = mountConstellations(root, p);
+			}}
+		/>
+	</div>
+	<div class="cap">
+		<button type="button" class="ooa" aria-label="Omar Ould Ali, home"
+			><img src="/constellations/logo.svg" alt="" /></button
+		>
+		<div class="net"></div>
+	</div>
+	<div class="greeting" aria-label="Hi I'm Omar!">Hi I'm Omar!</div>
+	<div class="details" aria-live="polite" hidden>
+		<div class="meta"></div>
+		<div class="name"></div>
+		<div class="copy"></div>
+		<div class="picks"></div>
+	</div>
+	<div class="wheel" hidden></div>
+	<div class="dial" hidden>
+		<div class="meta"></div>
+		<div class="picks"></div>
+	</div>
+	<button type="button" class="hit" aria-label="Switch between the portrait and its points"></button>
+	<nav class="nav4" aria-label="Portfolio">
+		<button type="button" aria-pressed="true">home</button><button type="button">about</button><button
+			type="button">skills</button
+		><button type="button">projects</button>
+	</nav>
+	<div class="trace"><span class="gesture"></span><span class="xy"></span></div>
+</main>
